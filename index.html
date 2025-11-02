@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Project Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-gray-100">
+
+    <nav class="w-full bg-white border-b border-gray-200">
+      <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+        <div class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-500 to-purple-600">
+          MGP Labs
+        </div>
+        <div class="flex items-center space-x-4">
+            <span id="user-welcome" class="text-gray-700"></span>
+            <button id="dashboard-logout-btn" class="px-4 py-2 rounded-md font-medium transition-colors bg-gray-600 hover:bg-gray-700 text-white">
+                Logout
+            </button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container mx-auto px-4 py-12">
+        <h1 class="text-4xl font-bold mb-6">Welcome to Your Project Dashboard</h1>
+        <p class="text-lg text-gray-600 mb-8">This is your protected area. Only logged-in users can see this page.</p>
+        
+        <div class="bg-white p-6 rounded-lg shadow-md">
+            <h2 class="text-2xl font-semibold mb-4">Project Details</h2>
+            <p>Your project content goes here...</p>
+        </div>
+    </div>
+
+    <script>
+        const SUPABASE_URL = 'https://ixbgrnppmdjhxhgbxxgq.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml4YmdybnBwbWRqaHhoZ2J4eGdxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjIwOTMwNDksImV4cCI6MjA3NzY2OTA0OX0.pipxMb_HC9tBPKQzwU7papn-K0cukZc2gBVXjiERWJQ';
+
+        const { createClient } = supabase;
+        const _supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        const userWelcome = document.getElementById('user-welcome');
+        const logoutBtn = document.getElementById('dashboard-logout-btn');
+
+        // Check auth state on page load
+        _supabase.auth.onAuthStateChange((_event, session) => {
+            if (session) {
+                // User is logged in, show welcome message
+                userWelcome.textContent = `Hi, ${session.user.email}`;
+            } else {
+                // User is not logged in, redirect to home page
+                window.location.href = 'index.html';
+            }
+        });
+
+        // Handle logout
+        logoutBtn.addEventListener('click', async () => {
+            await _supabase.auth.signOut();
+            // The onAuthStateChange listener will catch this and redirect
+        });
+    </script>
+
+</body>
+</html>
